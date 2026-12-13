@@ -1,6 +1,4 @@
-.firebase
 .ropeproject
-.firebaserc
 *.log
 .DS_Store
 .idea
@@ -30,4 +28,3 @@
 *.log
 
 .vscode
-.firebase

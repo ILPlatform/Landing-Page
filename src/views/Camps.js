@@ -4,7 +4,7 @@ import { useScrollTop } from "../Helpers";
 import useData from "../data";
 import { v4 } from "uuid";
 import DocumentMeta from "react-document-meta";
-import { callFunction } from "../firebase";
+import { getCamps } from "../api";
 import Loader from "../components/Loader";
 
 const formatDate = (date) => date.split("-").reverse().join("/");
@@ -35,7 +35,7 @@ const Camps = ({ showAll = false }) => {
   };
 
   useEffect(() => {
-    callFunction("camps_e_get")().then((response) => {
+    getCamps().then((response) => {
       setCamps(
         response?.data?.response
           ?.filter((camp) =>
