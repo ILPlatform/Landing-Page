@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, Card, CardBody, Col, Container, Row } from "reactstrap";
 import { Link } from "react-router-dom";
 import { Wrapper } from "@googlemaps/react-wrapper";
@@ -7,8 +7,11 @@ import Partners from "../components/Partners";
 import { useScrollTop } from "../Helpers";
 import useData from "../data";
 import ImageWebp from "../components/ImageWebp";
+import { getApi } from "../api";
 
-const googleMapsApiKey =
+// The key is set in the Curriculum app (Intégrations > Site vitrine) and read
+// from its API; a REACT_APP_* variable at build time takes precedence.
+const buildTimeGoogleMapsApiKey =
   process.env.REACT_APP_GOOGLE_MAPS_API_KEY ||
   process.env.REACT_APP_GOOGLE_API_KEY ||
   process.env.REACT_APP_MAPS_API_KEY;
@@ -103,7 +106,32 @@ const MapCanvas = ({ schools }) => {
   return <div ref={ref} style={{ height: "420px", width: "100%", borderRadius: "12px" }} />;
 };
 
+const useGoogleMapsApiKey = () => {
+  const [key, setKey] = useState(buildTimeGoogleMapsApiKey || null);
+  const [loaded, setLoaded] = useState(Boolean(buildTimeGoogleMapsApiKey));
+
+  useEffect(() => {
+    if (buildTimeGoogleMapsApiKey) return undefined;
+    let active = true;
+    getApi("config")
+      .then((config) => active && setKey(config?.google_maps_api_key || null))
+      .catch(() => {})
+      .finally(() => active && setLoaded(true));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { key, loaded };
+};
+
 const PartnerMap = ({ fallback, schools }) => {
+  const { key: googleMapsApiKey, loaded } = useGoogleMapsApiKey();
+
+  if (!loaded) {
+    return <div className="bg-light" style={{ height: "420px", borderRadius: "12px" }} />;
+  }
+
   if (!googleMapsApiKey) {
     return (
       <div className="text-center p-5 bg-light" style={{ borderRadius: "12px" }}>
