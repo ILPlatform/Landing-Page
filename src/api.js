@@ -1,17 +1,22 @@
-// Public JSON API of the Curriculum app (curriculum.ilplatform.be/api), which
-// reads Salesforce and the settings stored in its Intégrations page.
-// Responses look like { data: { response: ..., status: 200 } }.
-const API_BASE = (
-  process.env.REACT_APP_CURRICULUM_API_URL || "https://curriculum.ilplatform.be/api"
-).replace(/\/$/, "");
+// Public API served by the Curriculum app (Api::PublicController), which
+// replaced the old Firebase functions. Responses keep the Firebase shape:
+// { data: { response, status } }.
+const API_URL =
+  process.env.REACT_APP_API_URL || "https://curriculum.ilplatform.be/api";
 
+const getJson = async (path) => {
+  const res = await fetch(`${API_URL}/${path}`);
+  if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
+  return res.json();
+};
+
+const getCamps = () => getJson("camps");
+
+// data.response of GET /api/<path>, fetched once per page load (teachers, config).
 const cache = {};
-
-// GET /api/<path>, returning data.response. Each path is fetched once per page load.
-export const getApi = (path) => {
+const getApi = (path) => {
   if (!cache[path]) {
-    cache[path] = fetch(`${API_BASE}/${path}`)
-      .then((res) => res.json())
+    cache[path] = getJson(path)
       .then((json) => {
         if (json?.data?.status !== 200) throw new Error(json?.data?.response || "API error");
         return json.data.response;
@@ -23,3 +28,5 @@ export const getApi = (path) => {
   }
   return cache[path];
 };
+
+export { getCamps, getApi };
