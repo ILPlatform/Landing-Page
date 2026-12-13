@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Button, Col, Container, Row } from "reactstrap";
 import TeamMembers from "../components/TeamMembers";
@@ -10,7 +10,6 @@ import ImageWebp from "../components/ImageWebp";
 import SectionTestimonials from "../components/Testimonials";
 import DocumentMeta from "react-document-meta";
 import QA from "../components/Q&A";
-import { callFunction } from "../firebase";
 
 const ColImg = ({ size, srcWebp, src, alt, ...props }) => (
   <Col className="mx-auto my-1" lg={size}>
@@ -40,15 +39,6 @@ function LandingPage() {
       },
     },
   };
-
-  React.useEffect(() => {
-    const getData = async () => {
-      console.log("Calling");
-      const data = await callFunction("users_e_get_images")();
-      console.log(data);
-    };
-    getData();
-  }, []);
 
   return (
     <DocumentMeta {...meta}>
