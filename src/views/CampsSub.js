@@ -4,7 +4,7 @@ import {useScrollTop} from "../Helpers";
 import useData from "../data";
 import DocumentMeta from "react-document-meta";
 import {useParams} from "react-router-dom";
-import {callFunction} from "../firebase";
+import { getCamps } from "../api";
 import Loader from "../components/Loader";
 
 const formatDate = (date) => date?.split("-").reverse().join("/");
@@ -36,7 +36,7 @@ const CampsSub = () => {
   };
 
   useEffect(() => {
-    callFunction("camps_e_get")().then((response) => {
+    getCamps().then((response) => {
       const camps = response?.data?.response?.filter((campWeek) => campWeek?.Id === id,)[0];
 
       const groupedCamps = camps?.Opportunities__r ? Object.values(camps?.Opportunities__r?.records?.reduce((acc, {

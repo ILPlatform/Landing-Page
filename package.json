@@ -9,7 +9,6 @@
     "axios": "^0.24.0",
     "bootstrap": "4.6.0",
     "classnames": "2.3.1",
-    "firebase": "^9.4.1",
     "google-maps-react-17": "^2.1.0",
     "headroom.js": "0.12.0",
     "ipapi.co": "^0.3.0",
@@ -42,8 +41,7 @@
     "minify-sass": "sass src/assets/scss/paper-kit.scss src/assets/css/paper-kit.min.css --style compressed",
     "map-sass": "sass src/assets/scss/paper-kit.scss src/assets/css/paper-kit.css --source-map",
     "sass": "npm run compile-sass && npm run minify-sass && npm run map-sass",
-    "go": "npm run sass && npm run install:clean",
-    "deploy": "npm run build && firebase deploy -f"
+    "go": "npm run sass && npm run install:clean"
   },
   "eslintConfig": {
     "extends": "react-app"
