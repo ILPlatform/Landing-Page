@@ -1,13 +1,82 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button, Col, Container, Row } from "reactstrap";
 import useData from "../data";
-import { v4 } from "uuid";
 import teamMembers from "../data/team.json";
 import { Link } from "react-router-dom";
 import ImageWebp from "./ImageWebp";
+import { getApi } from "../api";
 
-function TeamMembers({ limit = teamMembers.length, sectionClassName = "section-light" }) {
+// Directors and staff stay in team.json (roles 0-8). Teachers come from the
+// Curriculum app: those who taught in the last 12 months and accepted that their
+// photo is shown. If it can't be reached, the teachers in team.json are shown.
+const staff = teamMembers.filter((member) => member.role >= 0 && member.role < 9);
+const fallbackTeachers = teamMembers.filter((member) => member.role >= 9);
+const TEACHER_ROLE = 9;
+
+const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+
+const localImage = (member, ext) =>
+  require(`assets/img/members/${member.name.replaceAll(" ", "")}.${ext}`).default;
+
+const imageStyle = {
+  backgroundImage:
+    "url(" + require(`assets/img/members/BackgroundLeaves.jpeg`).default + ")",
+  backgroundSize: "cover",
+  borderRadius: "16px",
+  aspectRatio: "1 / 1",
+  objectFit: "cover",
+  objectPosition: "top",
+};
+
+const MemberImage = ({ member }) =>
+  member.image_url ? (
+    <img
+      src={member.image_url}
+      alt={member.name}
+      className="m-0 w-100"
+      style={imageStyle}
+      loading="lazy"
+    />
+  ) : (
+    <ImageWebp
+      srcWebp={localImage(member, "webp")}
+      src={localImage(member, "png")}
+      alt={member.name}
+      className="m-0 w-100"
+      style={imageStyle}
+    />
+  );
+
+function TeamMembers({ limit = Infinity, sectionClassName = "section-light" }) {
   const data = useData()?.information?.team;
+  const [teachers, setTeachers] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getApi("teachers")
+      .then((list) => {
+        if (!active) return;
+        const staffFirstNames = staff.map((m) => m.name.split(" ")[0].toLowerCase());
+        setTeachers(
+          list
+            .filter((t) => t.first_name && t.image_url)
+            .filter((t) => !staffFirstNames.includes(t.first_name.toLowerCase()))
+            .map((t) => ({ id: t.id, name: t.first_name, image_url: t.image_url, role: TEACHER_ROLE })),
+        );
+      })
+      .catch(() => active && setTeachers(fallbackTeachers));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Shuffled once per list so re-renders don't reorder the photos.
+  const members = useMemo(
+    () => [...[...staff].sort((a, b) => a.role - b.role), ...shuffle(teachers || [])],
+    [teachers],
+  );
+  const shown = members.slice(0, limit);
+  const showAll = limit === Infinity;
 
   return (
     <>
@@ -28,85 +97,32 @@ function TeamMembers({ limit = teamMembers.length, sectionClassName = "section-l
             <Col lg={2} />
             <Col lg={8}>
               <Row>
-                {teamMembers
-                  .filter((member) => member.role >= 0)
-                  .sort((a, b) => a.role - b.role + 0.5 - Math.random())
-                  .slice(0, limit)
-                  .map((member) => (
-                    <Col
-                      className="mx-auto my-1 mb-4"
-                      lg={3}
-                      md={3}
-                      sm={4}
-                      xs={6}
-                      key={v4()}
-                      data={data}
-                    >
-                      {member?.link ? (
-                        <a href={member?.link} target="_blank" rel="noreferrer">
-                          <ImageWebp
-                            srcWebp={
-                              require(
-                                `assets/img/members/${member.name.replaceAll(" ", "")}.webp`,
-                              ).default
-                            }
-                            src={
-                              require(
-                                `assets/img/members/${member.name.replaceAll(" ", "")}.png`,
-                              ).default
-                            }
-                            alt={member.name}
-                            className="m-0 w-100"
-                            style={{
-                              backgroundImage:
-                                "url(" +
-                                require(
-                                  `assets/img/members/BackgroundLeaves.jpeg`,
-                                ).default +
-                                ")",
-                              backgroundSize: "cover",
-                              borderRadius: "16px",
-                            }}
-                          />
-                        </a>
-                      ) : (
-                        <ImageWebp
-                          srcWebp={
-                            require(
-                              `assets/img/members/${member.name.replaceAll(" ", "")}.webp`,
-                            ).default
-                          }
-                          src={
-                            require(
-                              `assets/img/members/${member.name.replaceAll(" ", "")}.png`,
-                            ).default
-                          }
-                          alt={member.name}
-                          className="m-0 w-100"
-                          style={{
-                            backgroundImage:
-                              "url(" +
-                              require(
-                                `assets/img/members/BackgroundLeaves.jpeg`,
-                              ).default +
-                              ")",
-                            backgroundSize: "cover",
-                            borderRadius: "16px",
-                          }}
-                        />
-                      )}
-                      <div>
-                        <p className="text-center mb-0 mt-2">
-                          {member.link
-                            ? member.name
-                            : member.name.split(" ")[0]}
-                        </p>
-                        <small>{data?.roles[member.role]}</small>
-                      </div>
-                    </Col>
-                  ))}
+                {shown.map((member) => (
+                  <Col
+                    className="mx-auto my-1 mb-4"
+                    lg={3}
+                    md={3}
+                    sm={4}
+                    xs={6}
+                    key={member.id || member.name}
+                  >
+                    {member.link ? (
+                      <a href={member.link} target="_blank" rel="noreferrer">
+                        <MemberImage member={member} />
+                      </a>
+                    ) : (
+                      <MemberImage member={member} />
+                    )}
+                    <div>
+                      <p className="text-center mb-0 mt-2">
+                        {member.link ? member.name : member.name.split(" ")[0]}
+                      </p>
+                      <small>{data?.roles[member.role]}</small>
+                    </div>
+                  </Col>
+                ))}
               </Row>
-              {limit === teamMembers.length ? (
+              {showAll ? (
                 <a href="mailto:info@ilplatform.be">
                   <Button
                     outline

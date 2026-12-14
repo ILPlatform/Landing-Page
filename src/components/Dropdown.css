@@ -5,7 +5,12 @@
   box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
     rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
   cursor: pointer;
-  width: 92vw;
+  /* Block, not the default inline-block: Safari aligns an inline-block button
+     on the baseline of its last line of text, which is the hidden answer, so
+     each closed question left a gap the height of its answer below it. */
+  display: block;
+  vertical-align: top;
+  width: 100%;
 }
 
 .question-align {
