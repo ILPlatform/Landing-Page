@@ -6,6 +6,9 @@ on:
       - master
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Daily rebuild so new camps get their own page.
+    - cron: "0 4 * * *"
 
 permissions:
   contents: read
@@ -32,14 +35,9 @@ jobs:
           NODE_OPTIONS: --openssl-legacy-provider
           CI: false
       - name: Add routes for the single-page app
-        run: |
-          # GitHub Pages has no rewrites: serve index.html for the known routes
-          # (HTTP 200) and as 404.html for everything else (e.g. /camps/<id>).
-          for route in about contact partners programme privacy terms camps camps/all; do
-            mkdir -p "build/$route"
-            cp build/index.html "build/$route/index.html"
-          done
-          cp build/index.html build/404.html
+        # One folder per route (camps from the Curriculum API), so every page
+        # answers 200; anything else gets 404.html.
+        run: node scripts/spa-routes.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build
