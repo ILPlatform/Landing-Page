@@ -8,7 +8,8 @@ import { getApi } from "../api";
 
 // Directors and staff stay in team.json (roles 0-8). Teachers come from the
 // Curriculum app: those who taught in the last 12 months and accepted that their
-// photo is shown. If it can't be reached, the teachers in team.json are shown.
+// photo is shown, once their photo's background has been removed. If it can't be
+// reached, or no photo is ready yet, the teachers in team.json are shown.
 const staff = teamMembers.filter((member) => member.role >= 0 && member.role < 9);
 const fallbackTeachers = teamMembers.filter((member) => member.role >= 9);
 const TEACHER_ROLE = 9;
@@ -57,12 +58,12 @@ function TeamMembers({ limit = Infinity, sectionClassName = "section-light" }) {
       .then((list) => {
         if (!active) return;
         const staffFirstNames = staff.map((m) => m.name.split(" ")[0].toLowerCase());
-        setTeachers(
-          list
-            .filter((t) => t.first_name && t.image_url)
-            .filter((t) => !staffFirstNames.includes(t.first_name.toLowerCase()))
-            .map((t) => ({ id: t.id, name: t.first_name, image_url: t.image_url, role: TEACHER_ROLE })),
-        );
+        const ready = list
+          .filter((t) => t.first_name && t.image_url && t.background_removed)
+          .filter((t) => !staffFirstNames.includes(t.first_name.toLowerCase()))
+          .map((t) => ({ id: t.id, name: t.first_name, image_url: t.image_url, role: TEACHER_ROLE }));
+        // Until the first photos have their background removed, keep the current list.
+        setTeachers(ready.length ? ready : fallbackTeachers);
       })
       .catch(() => active && setTeachers(fallbackTeachers));
     return () => {
