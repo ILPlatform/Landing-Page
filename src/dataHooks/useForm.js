@@ -12,7 +12,6 @@ function useForm({ form, additionalData, endpointUrl }) {
             setMessage("");
 
             const finalFormEndpoint = endpointUrl || form.current.action;
-            console.log(form);
             const data = Array.from(form.current.elements)
                 .filter((input) => input.name)
                 .reduce(

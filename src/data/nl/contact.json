@@ -13,6 +13,7 @@
   "message": "Bericht",
   "message_placeholder": "Hoe kunnen we u helpen?",
   "send": "Stuur",
+  "error": "Uw bericht kon niet worden verzonden. Probeer het opnieuw of schrijf ons op",
   "legal": "Rechtsplaats",
   "bce": "Bedrijfsnummer",
   "success": {

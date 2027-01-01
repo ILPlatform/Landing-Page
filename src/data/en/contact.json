@@ -13,6 +13,7 @@
   "message": "Message",
   "message_placeholder": "How can we assist you?",
   "send": "Send",
+  "error": "Your message could not be sent. Please try again, or write to us at",
   "legal": "Legal address",
   "bce": "Company number",
   "success": {
