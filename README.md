@@ -13,7 +13,7 @@ The website is built using React.js and is hosted on GitHub Pages: every push to
 - The build needs `NODE_OPTIONS=--openssl-legacy-provider` (react-scripts 4) and `CI=false`; the workflow sets both.
 - The site must be served over `https`: the API refuses other origins, and the camps would not load. Keep **Enforce HTTPS** on in the
   repository's Pages settings.
-- The contact form is sent through HeroTofu (`src/components/Form.js`).
+- The contact form (`src/components/Form.js`) posts to the Curriculum API, which emails the message.
 - This repository is public: never commit keys or internal notes.
 
 ## Quick start

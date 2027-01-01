@@ -29,4 +29,4 @@ const getApi = (path) => {
   return cache[path];
 };
 
-export { getCamps, getApi };
+export { API_URL, getCamps, getApi };

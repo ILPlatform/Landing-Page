@@ -14,6 +14,7 @@
   "message": "Message",
   "message_placeholder": "Comment pouvons-nous vous aider?",
   "send": "Envoyer",
+  "error": "Votre message n'a pas pu être envoyé. Réessayez ou écrivez-nous à",
   "legal": "Siège légal",
   "bce": "Numéro d'entreprise",
   "success": {
